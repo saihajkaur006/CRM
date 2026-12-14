@@ -6,8 +6,8 @@
       description: 'Cardfile keeps your contacts, notes and every call, email or meeting in one place, with follow-up reminders and CSV import and export.',
     }) %>
     <script>
-      // Old bookmarks such as /#/contacts belong to the app, which now lives at /app
-      if (location.hash.indexOf('#/') === 0) location.replace('/app' + location.hash);
+      // Old bookmarks such as /#/contacts belong to the React app
+      if (location.hash.indexOf('#/') === 0) location.replace('<%= appUrl %>' + location.hash.slice(1));
     </script>
     <style>
       html { scroll-padding-top: 88px; }
@@ -258,10 +258,10 @@
             <%- icon('moon', { className: 'dark:hidden' }) %><%- icon('sun', { className: 'hidden dark:block' }) %>
           </button>
           <div class="flex items-center gap-2" data-when="guest">
-            <a href="/app#/signin" class="btn-ghost hidden sm:inline-flex">Sign in</a>
-            <a href="/app#/signup" class="btn-primary">Get started</a>
+            <a href="<%= appUrl %>/signin" class="btn-ghost hidden sm:inline-flex">Sign in</a>
+            <a href="<%= appUrl %>/signup" class="btn-primary">Get started</a>
           </div>
-          <a href="/app#/contacts" class="btn-primary hidden" data-when="user"><%- icon('users', { size: 16 }) %> My contacts</a>
+          <a href="<%= appUrl %>/contacts" class="btn-primary hidden" data-when="user"><%- icon('users', { size: 16 }) %> My contacts</a>
           <button type="button" class="btn-icon md:hidden" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
             <%- icon('menu', { size: 20 }) %>
           </button>
@@ -272,7 +272,7 @@
         <% navLinks.forEach((link) => { %>
           <a href="<%= link.href %>" class="block rounded-lg px-3 py-2.5 font-semibold text-muted hover:bg-well hover:text-ink"><%= link.label %></a>
         <% }) %>
-        <a href="/app#/signin" class="block rounded-lg px-3 py-2.5 font-semibold text-accent hover:bg-well" data-when="guest">Sign in</a>
+        <a href="<%= appUrl %>/signin" class="block rounded-lg px-3 py-2.5 font-semibold text-accent hover:bg-well" data-when="guest">Sign in</a>
       </nav>
     </header>
 
@@ -317,11 +317,11 @@
 
             <div class="fade-up mt-8" style="--delay: 800ms">
               <div class="flex flex-wrap justify-center gap-3 lg:justify-start" data-when="guest">
-                <a href="/app#/signup" class="btn-primary btn-lg">Create free account <%- icon('chevronRight', { size: 18 }) %></a>
-                <a href="/app#/signin" class="btn-secondary btn-lg">Sign in</a>
+                <a href="<%= appUrl %>/signup" class="btn-primary btn-lg">Create free account <%- icon('chevronRight', { size: 18 }) %></a>
+                <a href="<%= appUrl %>/signin" class="btn-secondary btn-lg">Sign in</a>
               </div>
               <div class="hidden flex flex-wrap justify-center gap-3 lg:justify-start" data-when="user">
-                <a href="/app#/contacts" class="btn-primary btn-lg">Go to my contacts <%- icon('chevronRight', { size: 18 }) %></a>
+                <a href="<%= appUrl %>/contacts" class="btn-primary btn-lg">Go to my contacts <%- icon('chevronRight', { size: 18 }) %></a>
               </div>
             </div>
 
@@ -793,11 +793,11 @@
               Create an account in under a minute and add your first contact, or bring them all in from a spreadsheet.
             </p>
             <div class="mt-8 flex flex-wrap justify-center gap-3" data-when="guest">
-              <a href="/app#/signup" class="btn-primary btn-lg">Create free account <%- icon('chevronRight', { size: 18 }) %></a>
-              <a href="/app#/signin" class="btn-secondary btn-lg">I already have one</a>
+              <a href="<%= appUrl %>/signup" class="btn-primary btn-lg">Create free account <%- icon('chevronRight', { size: 18 }) %></a>
+              <a href="<%= appUrl %>/signin" class="btn-secondary btn-lg">I already have one</a>
             </div>
             <div class="mt-8 hidden flex justify-center" data-when="user">
-              <a href="/app#/contacts" class="btn-primary btn-lg">Go to my contacts <%- icon('chevronRight', { size: 18 }) %></a>
+              <a href="<%= appUrl %>/contacts" class="btn-primary btn-lg">Go to my contacts <%- icon('chevronRight', { size: 18 }) %></a>
             </div>
           </div>
         </div>
@@ -820,8 +820,8 @@
       <div class="flex items-center gap-3 rounded-2xl border border-rule bg-card/95 py-2 pl-4 pr-2 shadow-pop backdrop-blur">
         <span class="text-sm font-semibold" data-when="guest">Ready to try it?</span>
         <span class="hidden text-sm font-semibold" data-when="user">Welcome back</span>
-        <a href="/app#/signup" class="btn-primary" data-when="guest">Get started</a>
-        <a href="/app#/contacts" class="btn-primary hidden" data-when="user"><%- icon('users', { size: 16 }) %> My contacts</a>
+        <a href="<%= appUrl %>/signup" class="btn-primary" data-when="guest">Get started</a>
+        <a href="<%= appUrl %>/contacts" class="btn-primary hidden" data-when="user"><%- icon('users', { size: 16 }) %> My contacts</a>
       </div>
     </div>
 

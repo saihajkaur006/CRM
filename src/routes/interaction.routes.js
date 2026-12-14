@@ -4,6 +4,7 @@ import { validate } from '../middlewares/validate.middleware.js';
 import {
   createInteractionRules,
   deleteInteractionRules,
+  followUpDoneRules,
   listInteractionsRules,
 } from '../validators/interaction.validator.js';
 
@@ -20,6 +21,13 @@ router.delete(
   deleteInteractionRules,
   validate,
   interactionController.deleteInteraction,
+);
+
+router.patch(
+  '/:interactionId/follow-up',
+  followUpDoneRules,
+  validate,
+  interactionController.setFollowUpDone,
 );
 
 export default router;

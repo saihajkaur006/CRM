@@ -3,12 +3,14 @@ import {
   CONTACT_LIMITS,
   CONTACT_SORT_OPTIONS,
   CONTACT_STATUS,
+  EMAIL_MAX,
   PAGINATION,
+  PHONE_INPUT_REGEX,
   PHONE_REGEX,
 } from '../constants/index.js';
 import { normalizePhone, normalizeTags, stripTags } from '../utils/sanitize.js';
 
-export const contactIdRule = param('id').isUUID().withMessage('Invalid contact id');
+export const contactIdRule = param('id').isMongoId().withMessage('Invalid contact id');
 
 const optionalText = (field, max) =>
   body(field)
@@ -31,7 +33,10 @@ const contactFieldRules = ({ isUpdate }) => [
     .bail()
     .customSanitizer(stripTags)
     .isLength({ min: 1, max: CONTACT_LIMITS.NAME_MAX })
-    .withMessage(`firstName must be 1-${CONTACT_LIMITS.NAME_MAX} characters`),
+    .withMessage(`firstName must be 1-${CONTACT_LIMITS.NAME_MAX} characters`)
+    .bail()
+    .matches(/\p{L}/u)
+    .withMessage('firstName must contain at least one letter'),
   optionalText('lastName', CONTACT_LIMITS.NAME_MAX),
   body('email')
     .optional({ values: 'null' })
@@ -40,11 +45,18 @@ const contactFieldRules = ({ isUpdate }) => [
     .trim()
     .toLowerCase()
     .if((value) => value !== '')
+    .isLength({ max: EMAIL_MAX })
+    .withMessage(`Email must be at most ${EMAIL_MAX} characters`)
+    .bail()
     .isEmail()
     .withMessage('Enter a valid email address'),
   body('phone')
     .optional({ values: 'null' })
     .isString()
+    .bail()
+    // Reject letters and other symbols instead of silently removing them ("98765abc43" is not a phone)
+    .matches(PHONE_INPUT_REGEX)
+    .withMessage('Phone can only contain digits, spaces, +, -, ( and )')
     .bail()
     .customSanitizer(normalizePhone)
     .if((value) => value !== '')
@@ -100,6 +112,7 @@ const filterRules = [
     .isBoolean()
     .withMessage('favourite must be true or false')
     .toBoolean(),
+  query('list').optional({ values: 'falsy' }).isMongoId().withMessage('list must be a valid list id'),
   query('status')
     .optional()
     .isIn(Object.values(CONTACT_STATUS))

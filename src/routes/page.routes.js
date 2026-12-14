@@ -1,10 +1,9 @@
 import { Router } from 'express';
-import { renderApp, renderHome } from '../controllers/page.controller.js';
+import { renderHome } from '../controllers/page.controller.js';
 
-// HTML pages rendered with EJS (the JSON API lives under /api)
+// The server-rendered home page (the React app is served at /app, the JSON API under /api)
 const router = Router();
 
 router.get('/', renderHome);
-router.get('/app', renderApp);
 
 export default router;

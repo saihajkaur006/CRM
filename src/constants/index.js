@@ -38,8 +38,25 @@ export const CONTACT_LIMITS = Object.freeze({
   TAGS_MAX_COUNT: 10,
 });
 
+export const LIST_COLORS = Object.freeze(['blue', 'green', 'amber', 'red', 'purple', 'slate']);
+
+export const LIST_LIMITS = Object.freeze({
+  NAME_MAX: 40,
+  DESCRIPTION_MAX: 200,
+  MAX_LISTS: 50,
+});
+
+// Follow-up windows for GET /api/followups?status=...
+export const FOLLOW_UP_STATUS = Object.freeze(['overdue', 'today', 'upcoming', 'all']);
+
 // Phone numbers are stored as digits with an optional leading "+", e.g. +919876543210
 export const PHONE_REGEX = /^\+?\d{7,15}$/;
+
+// Characters a user may type in a phone number before it is normalized: digits, spaces, + - . ( )
+export const PHONE_INPUT_REGEX = /^[\d\s()+.-]*$/;
+
+// Longest valid email address (RFC 5321)
+export const EMAIL_MAX = 254;
 
 export const RECENTLY_VIEWED_LIMIT = 5;
 

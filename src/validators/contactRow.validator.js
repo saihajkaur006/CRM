@@ -1,5 +1,5 @@
 import validator from 'validator';
-import { CONTACT_LIMITS, PHONE_REGEX } from '../constants/index.js';
+import { CONTACT_LIMITS, EMAIL_MAX, PHONE_INPUT_REGEX, PHONE_REGEX } from '../constants/index.js';
 import {
   normalizeEmail,
   normalizePhone,
@@ -26,6 +26,7 @@ export function validateContactRow(row) {
   const errors = [];
 
   if (!contact.firstName) errors.push('firstName is required');
+  else if (!/\p{L}/u.test(contact.firstName)) errors.push('firstName must contain at least one letter');
   else if (contact.firstName.length > CONTACT_LIMITS.NAME_MAX) {
     errors.push(`firstName must be at most ${CONTACT_LIMITS.NAME_MAX} characters`);
   }
@@ -33,8 +34,11 @@ export function validateContactRow(row) {
     errors.push(`lastName must be at most ${CONTACT_LIMITS.NAME_MAX} characters`);
   }
   if (!contact.email && !contact.phone) errors.push('email or phone is required');
-  if (contact.email && !validator.isEmail(contact.email)) errors.push('email is not valid');
-  if (contact.phone && !PHONE_REGEX.test(contact.phone)) {
+  if (contact.email.length > EMAIL_MAX) errors.push(`email must be at most ${EMAIL_MAX} characters`);
+  else if (contact.email && !validator.isEmail(contact.email)) errors.push('email is not valid');
+  if (!PHONE_INPUT_REGEX.test(String(row.phone ?? ''))) {
+    errors.push('phone can only contain digits, spaces, +, -, ( and )');
+  } else if (contact.phone && !PHONE_REGEX.test(contact.phone)) {
     errors.push('phone must contain 7-15 digits (optional leading +)');
   }
   for (const field of ['company', 'designation']) {

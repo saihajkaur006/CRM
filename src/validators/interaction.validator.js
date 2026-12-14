@@ -1,5 +1,5 @@
-import { body, param } from 'express-validator';
-import { INTERACTION_TYPES } from '../constants/index.js';
+import { body, param, query } from 'express-validator';
+import { FOLLOW_UP_STATUS, INTERACTION_TYPES } from '../constants/index.js';
 import { stripTags } from '../utils/sanitize.js';
 import { contactIdRule } from './contact.validator.js';
 
@@ -23,6 +23,10 @@ export const createInteractionRules = [
     .optional({ values: 'falsy' })
     .isISO8601()
     .withMessage('date must be a valid date (YYYY-MM-DD or ISO 8601)')
+    .bail()
+    // An interaction is something that already happened (one day of slack for time zones)
+    .custom((value) => new Date(value).getTime() <= Date.now() + 86_400_000)
+    .withMessage('date cannot be in the future')
     .customSanitizer(toIsoDate),
   body('followUpDate')
     .optional({ values: 'falsy' })
@@ -31,7 +35,19 @@ export const createInteractionRules = [
     .customSanitizer(toIsoDate),
 ];
 
-export const deleteInteractionRules = [
+const interactionIdRule = param('interactionId').isMongoId().withMessage('Invalid interaction id');
+
+export const deleteInteractionRules = [contactIdRule, interactionIdRule];
+
+export const followUpDoneRules = [
   contactIdRule,
-  param('interactionId').isUUID().withMessage('Invalid interaction id'),
+  interactionIdRule,
+  body('done').optional().isBoolean().withMessage('done must be true or false').toBoolean(),
+];
+
+export const listFollowUpsRules = [
+  query('status')
+    .optional()
+    .isIn(FOLLOW_UP_STATUS)
+    .withMessage(`status must be one of: ${FOLLOW_UP_STATUS.join(', ')}`),
 ];

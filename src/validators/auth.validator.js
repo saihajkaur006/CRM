@@ -1,4 +1,5 @@
 import { body } from 'express-validator';
+import { EMAIL_MAX } from '../constants/index.js';
 import { stripTags } from '../utils/sanitize.js';
 
 const emailRule = () =>
@@ -6,6 +7,9 @@ const emailRule = () =>
     .trim()
     .notEmpty()
     .withMessage('Email is required')
+    .bail()
+    .isLength({ max: EMAIL_MAX })
+    .withMessage(`Email must be at most ${EMAIL_MAX} characters`)
     .bail()
     .isEmail()
     .withMessage('Enter a valid email address')
@@ -18,7 +22,10 @@ export const registerRules = [
     .bail()
     .customSanitizer(stripTags)
     .isLength({ min: 2, max: 50 })
-    .withMessage('Name must be 2-50 characters'),
+    .withMessage('Name must be 2-50 characters')
+    .bail()
+    .matches(/\p{L}/u)
+    .withMessage('Name must contain at least one letter'),
   emailRule(),
   body('password')
     .isString()

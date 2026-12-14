@@ -82,14 +82,22 @@ const toCsvRow = (contact) => ({
   tags: neutralizeFormula(contact.tags.join('; ')),
   notes: neutralizeFormula(contact.notes),
   isFavourite: contact.isFavourite ? 'yes' : 'no',
-  createdAt: contact.createdAt,
+  createdAt: new Date(contact.createdAt).toISOString(),
 });
+
+/** Turns documents from a MongoDB cursor (or any iterable) into CSV rows one at a time. */
+async function* toCsvRows(contacts) {
+  for await (const contact of contacts) {
+    yield toCsvRow(typeof contact.toObject === 'function' ? contact.toObject() : contact);
+  }
+}
 
 /**
  * Streams contacts as CSV into any writable stream (e.g. the HTTP response):
- * Readable (objects) -> json2csv Transform (CSV text) -> output
+ * MongoDB cursor -> Readable (objects) -> json2csv Transform (CSV text) -> output
+ * Only one document is in memory at a time, however many contacts are exported.
  */
 export async function writeContactsCsv(contacts, output) {
   const csvTransform = new CsvTransform({ fields: EXPORT_FIELDS }, {}, { objectMode: true });
-  await pipeline(Readable.from(contacts.map(toCsvRow)), csvTransform, output);
+  await pipeline(Readable.from(toCsvRows(contacts)), csvTransform, output);
 }
