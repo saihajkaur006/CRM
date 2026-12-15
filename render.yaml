@@ -4,6 +4,7 @@ services:
   - type: web
     name: cardfile-crm
     runtime: node
+    region: singapore # same region as the Redis (Key Value) instance, close to India
     plan: free
     buildCommand: npm ci && npm run build
     startCommand: npm start
